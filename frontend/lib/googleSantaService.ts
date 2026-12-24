@@ -20,6 +20,12 @@ import { parseSantaLocation } from '@/types/santa';
 const INFO_URL =
   'https://santa-api.appspot.com/info?client=web&language=en&fingerprint=&routeOffset=0&streamOffset=0';
 
+// Live route for the current year. Google's tracker website reads this URL
+// from its Firebase remote config ("routeUrl"); the route link returned by
+// /info still points at an old year's route, so that is only a fallback.
+const ROUTE_LIVE_URL =
+  'https://firebasestorage.googleapis.com/v0/b/santa-api.appspot.com/o/route-2026-v2%2Fsanta_en.json?alt=media';
+
 // Historic route JSON (the API's /info points at this bucket anyway).
 const ROUTE_URL_FALLBACK =
   'https://firebasestorage.googleapis.com/v0/b/santa-api.appspot.com/o/route%2Fsanta.json?alt=media&token=x';
@@ -77,11 +83,22 @@ export async function fetchSantaRoute(info?: SantaInfoResponse): Promise<Destina
   const fromArray = Array.isArray(info?.route) ? info.route[0] : undefined;
   const fromObject =
     info?.route && !Array.isArray(info.route) ? info.route.destinations : undefined;
-  const url = fromArray || fromObject || ROUTE_URL_FALLBACK;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Santa route request failed: ${res.status}`);
-  const data = await res.json();
-  return data.destinations as Destination[];
+  const urls = [ROUTE_LIVE_URL, fromArray, fromObject, ROUTE_URL_FALLBACK].filter(
+    (u): u is string => typeof u === 'string' && u.length > 0
+  );
+  let lastErr: unknown = null;
+  for (const url of urls) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Santa route request failed: ${res.status}`);
+      const data = await res.json();
+      const dests = Array.isArray(data?.destinations) ? (data.destinations as Destination[]) : [];
+      if (dests.length) return dests;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error('Santa route request failed');
 }
 
 /** Santa feed entries (image cards, status lines, trivia, videos). */
