@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Camera } from 'lucide-react';
 import { getDestinationPhoto, type SantaLiveState, type SantaStreamEntry } from '@/types/santa';
-import { flagEmoji } from '@/lib/flags';
+import { RegionFlag } from './Flag';
 
 interface SantaCityFeedProps {
   santa: SantaLiveState | null;
@@ -83,8 +83,6 @@ export default function SantaCityFeed({ santa, stream, className, compact }: San
 
   if (!active) return null;
 
-  const stopFlag = stop ? flagEmoji(stop.region) : '';
-
   return (
     <div
       className={`rounded-2xl overflow-hidden border border-white/15 bg-black/40 backdrop-blur-md shadow-xl ${className ?? ''}`}
@@ -95,8 +93,8 @@ export default function SantaCityFeed({ santa, stream, className, compact }: San
           <Camera className="w-3.5 h-3.5 text-white/80 shrink-0" />
           <span className="text-white font-bold text-xs uppercase tracking-wider">Santa Cam</span>
           {stop && (
-            <span className="text-white/70 text-xs truncate">
-              · {stopFlag} {stop.city}
+            <span className="flex items-center gap-1 text-white/70 text-xs truncate">
+              · <RegionFlag region={stop.region} width={16} /> {stop.city}
             </span>
           )}
         </div>

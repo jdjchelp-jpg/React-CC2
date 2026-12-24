@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Gift, Copy, Check } from 'lucide-react';
 import type { Destination, SantaInfoResponse, SantaLiveState } from '@/types/santa';
-import { flagEmoji, flagFromCountryCode, formatCityTime, WORLD_CLOCK_CITIES } from '@/lib/flags';
+import { flagEmoji, formatCityTime, WORLD_CLOCK_CITIES } from '@/lib/flags';
+import { Flag, RegionFlag } from './Flag';
 
 interface SantaStatsPanelProps {
   santa: SantaLiveState | null;
@@ -38,8 +39,8 @@ interface StopRowProps {
 function StopRow({ city, region }: StopRowProps) {
   return (
     <div className="flex items-start gap-2.5 min-w-0">
-      <span className="text-lg leading-none mt-0.5 shrink-0" aria-hidden="true">
-        {flagEmoji(region)}
+      <span className="mt-0.5 shrink-0">
+        <RegionFlag region={region} width={24} />
       </span>
       <div className="min-w-0">
         <div className="text-white font-bold text-sm leading-tight truncate">{city}</div>
@@ -59,6 +60,7 @@ export default function SantaStatsPanel({ santa, info, now, routeNow, className 
   const launched = santa?.launched ?? false;
   const atStop = santa?.isAtStop ?? false;
 
+  // Cumulative presents delivered, straight from the API's presentsDelivered.
   const gifts = santa?.giftsDelivered ?? 0;
 
   // Departing-in / arrival-in countdown.
@@ -159,9 +161,7 @@ export default function SantaStatsPanel({ santa, info, now, routeNow, className 
                 {focusStop.city}
               </div>
               <div className="flex items-center gap-2 mt-1 text-white/90 text-sm font-semibold">
-                <span className="text-xl leading-none" aria-hidden="true">
-                  {flagEmoji(focusStop.region)}
-                </span>
+                <RegionFlag region={focusStop.region} width={32} />
                 <span className="truncate">{focusStop.region}</span>
               </div>
             </>
@@ -208,8 +208,8 @@ export default function SantaStatsPanel({ santa, info, now, routeNow, className 
       <div className="bg-white px-4 py-3 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5">
         {WORLD_CLOCK_CITIES.map((city) => (
           <div key={city.name} className="flex items-start gap-1.5 min-w-0">
-            <span className="text-sm leading-none mt-0.5" aria-hidden="true">
-              {flagFromCountryCode(city.country)}
+            <span className="mt-0.5">
+              <Flag code={city.country} width={20} />
             </span>
             <div className="min-w-0">
               <div className="text-gray-900 font-bold text-[11px] leading-tight truncate">{city.name}</div>

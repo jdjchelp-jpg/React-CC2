@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plane, Globe2, MapPin, Clock, Gauge, Compass, PictureInPicture2 } from 'lucide-react';
+import { Plane, Globe2, MapPin, Clock, Gauge, Compass, PictureInPicture2, Gift } from 'lucide-react';
 import SantaTracker3D from './SantaTracker3D';
 import SantaStatsPanel from './SantaStatsPanel';
 import SantaCityFeed from './SantaCityFeed';
@@ -247,6 +247,19 @@ export default function TrackSanta() {
           <div className="space-y-3 min-w-0">
             <SantaStatsPanel santa={santa} info={info} now={now} />
             <SantaCityFeed santa={santa} stream={stream} />
+
+            <div className="bg-white/10 rounded-lg p-2.5 backdrop-blur-sm flex items-center justify-between">
+              <div>
+                <div className="flex items-center gap-1.5 text-white/80 mb-1">
+                  <Gift className="w-3.5 h-3.5" />
+                  <span className="font-semibold text-xs">Gifts delivered</span>
+                </div>
+                <p className="text-white text-xl font-extrabold tabular-nums">
+                  {(santa?.giftsDelivered ?? 0).toLocaleString('en-US')}
+                </p>
+              </div>
+              <Gift className="w-8 h-8 text-yellow-300/70" aria-hidden="true" />
+            </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div className="bg-white/10 rounded-lg p-2.5 backdrop-blur-sm">

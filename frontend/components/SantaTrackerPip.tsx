@@ -43,9 +43,17 @@ export default function SantaTrackerPip({ santa, info, now, routeNow, stream = [
           <Radio className="w-4 h-4 text-green-400 animate-pulse shrink-0" />
           <span className="font-bold text-sm truncate">Santa Tracker · Live</span>
         </div>
-        <span className="text-[11px] text-white/70 tabular-nums shrink-0">
-          {santa ? `${Math.round(santa.speedKmh).toLocaleString()} km/h` : ''}
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          {santa && (
+            <span className="flex items-center gap-1 text-[11px] font-bold text-yellow-300 tabular-nums">
+              <Gift className="w-3 h-3" />
+              {santa.giftsDelivered.toLocaleString('en-US')}
+            </span>
+          )}
+          <span className="text-[11px] text-white/70 tabular-nums">
+            {santa ? `${Math.round(santa.speedKmh).toLocaleString()} km/h` : ''}
+          </span>
+        </div>
       </div>
 
       {/* Live 2D Santa stage */}
