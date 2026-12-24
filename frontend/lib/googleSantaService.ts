@@ -30,6 +30,11 @@ const STREAM_URL = 'https://storage.googleapis.com/santa/route-v1/santa_en.json'
 
 const EARTH_RADIUS_KM = 6371;
 
+// Google's tracker delivers 30% of a stop's presents while flying there and
+// 70% while stopped at the city (see google/santa-tracker-web maputils.js).
+const PRESENTS_TRANSIT = 0.3;
+const PRESENTS_IN_CITY = 0.7;
+
 const toRad = (deg: number) => (deg * Math.PI) / 180;
 
 /** Great-circle distance between two coordinates in km. */
@@ -206,11 +211,16 @@ export function computeRouteState(destinations: Destination[], now: number): San
     const next = destinations[Math.min(legIndex + 1, destinations.length - 1)];
     const stopDuration = current.departure - current.arrival;
     const elapsed = now - current.arrival;
-    const stopFraction = stopDuration > 0 ? elapsed / stopDuration : 1;
+    const stopRatio = stopDuration > 0 ? Math.min(1, Math.max(0, elapsed / stopDuration)) : 1;
 
+    // Same two-phase delivery curve as Google's tracker: 30% of a stop's
+    // presents arrive during the flight to it (PRESENTS_TRANSIT) and 70% are
+    // delivered while Santa is at the city (PRESENTS_IN_CITY). This keeps the
+    // count smooth and equal to the official Gifts Delivered number.
     const prevGifts = previous?.presentsDelivered ?? 0;
-    const gifts = Math.floor(
-      lerp(prevGifts, current.presentsDelivered ?? prevGifts, stopFraction)
+    const ratio = PRESENTS_TRANSIT + stopRatio * PRESENTS_IN_CITY;
+    const gifts = Math.round(
+      lerp(prevGifts, current.presentsDelivered ?? prevGifts, ratio)
     );
 
     return {
@@ -246,8 +256,8 @@ export function computeRouteState(destinations: Destination[], now: number): San
   const legDistance = distanceKm(current.location, next.location);
   const speedKmh = duration > 0 ? legDistance / (duration / 3_600_000) : 0;
 
-  const gifts = Math.floor(
-    lerp(current.presentsDelivered ?? 0, next.presentsDelivered ?? 0, fraction)
+  const gifts = Math.round(
+    lerp(current.presentsDelivered ?? 0, next.presentsDelivered ?? 0, fraction * PRESENTS_TRANSIT)
   );
 
   return {
