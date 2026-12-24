@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Calendar, Minimize2, Maximize2, Palette } from 'lucide-react';
+import { Calendar, Minimize2, Maximize2, Palette, PictureInPicture2 } from 'lucide-react';
+import { useDocumentPip, PipPortal } from '@/lib/pip';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { ColorTheme } from '../lib/themes';
@@ -26,6 +27,7 @@ export default function MiniMode({ selectedYear, onToggle, selectedTheme = 'clas
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const pip = useDocumentPip({ width: 300, height: 170 });
   
   const getTheme = () => {
     if (selectedTheme === 'custom') {
@@ -144,6 +146,16 @@ export default function MiniMode({ selectedYear, onToggle, selectedTheme = 'clas
                 <Button
                   size="sm"
                   variant="ghost"
+                  className="h-6 w-6 p-0 text-white hover:bg-white/20 disabled:opacity-40"
+                  disabled={!pip.supported}
+                  title={pip.supported ? (pip.pipWindow ? 'Close Picture-in-Picture' : 'Pop out in Picture-in-Picture') : 'Picture-in-Picture not supported'}
+                  onClick={() => pip.toggle()}
+                >
+                  <PictureInPicture2 className="w-3 h-3" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
                   className="h-6 w-6 p-0 text-white hover:bg-white/20"
                   onClick={() => setShowThemeSelector(!showThemeSelector)}
                 >
@@ -236,7 +248,17 @@ export default function MiniMode({ selectedYear, onToggle, selectedTheme = 'clas
             <Button
               size="sm"
               variant="ghost"
-              className="h-6 w-6 p-0 text-white hover:bg-white/20 ml-auto"
+              className="h-6 w-6 p-0 text-white hover:bg-white/20 ml-auto disabled:opacity-40"
+              disabled={!pip.supported}
+              title={pip.supported ? (pip.pipWindow ? 'Close Picture-in-Picture' : 'Pop out in Picture-in-Picture') : 'Picture-in-Picture not supported'}
+              onClick={() => pip.toggle()}
+            >
+              <PictureInPicture2 className="w-3 h-3" />
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-6 w-6 p-0 text-white hover:bg-white/20"
               onClick={() => setIsCollapsed(false)}
             >
               <Maximize2 className="w-3 h-3" />
@@ -244,6 +266,32 @@ export default function MiniMode({ selectedYear, onToggle, selectedTheme = 'clas
           </div>
         )}
       </div>
+
+      {/* Mini mode widget inside a Picture-in-Picture window */}
+      <PipPortal pipWindow={pip.pipWindow}>
+        <div
+          className={`h-full w-full flex flex-col justify-center px-4 ${themeData.gradient}`}
+          style={themeData.bgStyle}
+        >
+          <div className="flex items-center gap-2 mb-2">
+            <Calendar className="w-4 h-4 text-white" />
+            <span className="text-white font-semibold text-sm">Christmas {selectedYear}</span>
+          </div>
+          <div className="grid grid-cols-4 gap-1.5">
+            {[
+              { value: timeLeft.days, label: 'Days' },
+              { value: timeLeft.hours.toString().padStart(2, '0'), label: 'Hours' },
+              { value: timeLeft.minutes.toString().padStart(2, '0'), label: 'Min' },
+              { value: timeLeft.seconds.toString().padStart(2, '0'), label: 'Sec' },
+            ].map((item) => (
+              <div key={item.label} className="bg-white/20 rounded-lg p-2 text-center backdrop-blur-sm">
+                <div className="text-xl font-bold text-white tabular-nums">{item.value}</div>
+                <div className="text-[10px] text-white/80 uppercase">{item.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </PipPortal>
     </div>
   );
 }

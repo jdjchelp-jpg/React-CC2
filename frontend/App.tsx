@@ -328,7 +328,7 @@ export default function App() {
               <div className="w-full max-w-6xl">
                 <GiftPlanner />
               </div>
-            ) : showTrackSanta && !isMobile ? (
+            ) : showTrackSanta ? (
               <div className="w-full max-w-7xl">
                 <TrackSanta />
               </div>

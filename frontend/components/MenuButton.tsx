@@ -126,7 +126,7 @@ export default function MenuButton({ selectedYear, onYearChange, onSettingsClick
             Gift Planner
           </DropdownMenuItem>
         )}
-        {onTrackSantaClick && !isMobile && (
+        {onTrackSantaClick && (
           <DropdownMenuItem onClick={onTrackSantaClick}>
             <MapPin className="w-4 h-4 mr-2" />
             Track Santa

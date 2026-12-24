@@ -13,10 +13,4 @@ export default defineConfig({
   },
   plugins: [tailwindcss(), react()],
   mode: "development",
-  build: {
-    minify: false,
-    rollupOptions: {
-      external: ['leaflet'],
-    },
-  }
 })
