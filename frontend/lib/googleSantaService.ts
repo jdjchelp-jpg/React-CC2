@@ -340,8 +340,14 @@ export function useSantaTracking(preview = false): UseSantaTrackingResult {
 
     const load = async () => {
       try {
+        const requestedAt = Date.now();
         const data = await fetchSantaInfo();
+        const receivedAt = Date.now();
         if (!alive) return;
+        // The API's `now` was made when the server handled the request, about
+        // halfway through the round trip. Anchor it there so the local clock
+        // does not lag behind Google's countdown by the route download time.
+        const infoAnchoredAt = Math.round((requestedAt + receivedAt) / 2);
         const dests = await fetchSantaRoute(data).catch(() => {
           // Route fetch is non-fatal — we still show the info panel.
           console.warn('[SantaTracker] Route fetch failed, continuing without route.');
@@ -349,7 +355,7 @@ export function useSantaTracking(preview = false): UseSantaTrackingResult {
         });
         if (!alive) return;
 
-        infoRef.current = { data, fetchedAt: Date.now() };
+        infoRef.current = { data, fetchedAt: infoAnchoredAt };
         routeRef.current = dests.length ? rebaseRoute(dests, data.takeoff) : [];
 
         setInfo(data);
